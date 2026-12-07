@@ -45,7 +45,17 @@
       { name: 'name', label: 'Nome', required: true },
       { name: 'email', label: 'E-mail', type: 'email', required: true },
       { name: 'password', label: 'Senha', type: 'password', required: true, createOnly: true },
-      { name: 'role', label: 'Perfil', type: 'select', options: [{value:'ADMIN',label:'Administrador'},{value:'CLIENT',label:'Cliente'}], required: true },
+      {
+        name: 'role',
+        label: 'Perfil',
+        type: 'select',
+        options: [
+          { value: 'ADMIN', label: 'Administrador' },
+          { value: 'RECEPTION', label: 'Recepção' },
+          { value: 'CLIENT', label: 'Cliente' }
+        ],
+        required: true
+      },
       { name: 'cpf_cnpj', label: 'CPF/CNPJ' },
       { name: 'company_id', label: 'ID da empresa', type: 'number', min: 1 },
     ], columns: ['id', 'name', 'email', 'role', 'cpf_cnpj', 'company_id'],

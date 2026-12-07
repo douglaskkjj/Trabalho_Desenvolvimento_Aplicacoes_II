@@ -24,10 +24,9 @@ const userSchema = new mongoose.Schema({
     required: true
   },
   role: {
-    type: String,
-    enum: ['ADMIN', 'CLIENT'],
-    default: 'CLIENT',
-    required: true
+  type: String,
+  enum: ['ADMIN', 'CLIENT', 'RECEPTION'],
+  default: 'CLIENT'
   },
   cpf_cnpj: {
     type: String,
