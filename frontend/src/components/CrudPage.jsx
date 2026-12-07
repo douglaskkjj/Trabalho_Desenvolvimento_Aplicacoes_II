@@ -8,6 +8,8 @@ import {
   getStoredUser,
   onlyVisibleTo,
   formatValue,
+  displayValue,
+  LOOKUPS,
   columnLabel,
   genderWords,
   toDateTimeLocal,
@@ -35,6 +37,8 @@ export default function CrudPage({ resource }) {
   const [form, setForm] = useState({});
   const [isAdmin, setIsAdmin] = useState(false);
   const [currentUserId, setCurrentUserId] = useState(null);
+  // Nomes dos cadastros relacionados, por coluna: { space_id: { 2: 'Sala A' }, user_id: { 5: 'Maria' } }
+  const [names, setNames] = useState({});
 
   useEffect(() => {
     try {
@@ -74,9 +78,38 @@ export default function CrudPage({ resource }) {
     load();
   }, [load]);
 
+  // A API devolve só os IDs (space_id, user_id...). Busca os cadastros relacionados
+  // para mostrar o nome no lugar do número. Se uma busca falhar, a coluna continua com o ID.
+  useEffect(() => {
+    if (!config) return;
+    let cancelado = false;
+    const colunas = config.columns.filter((c) => LOOKUPS[c]);
+    Promise.all(
+      colunas.map(async (coluna) => {
+        try {
+          const { data } = await api.get(LOOKUPS[coluna].endpoint);
+          const mapa = Object.fromEntries(unwrapList(data).map((r) => [r.id, LOOKUPS[coluna].label(r)]));
+          return [coluna, mapa];
+        } catch {
+          return [coluna, {}];
+        }
+      })
+    ).then((entradas) => {
+      if (!cancelado) setNames(Object.fromEntries(entradas));
+    });
+    return () => {
+      cancelado = true;
+    };
+  }, [config]);
+
+  // A busca também encontra pelos nomes exibidos (ex.: digitar o nome do espaço)
   const filtered = useMemo(
-    () => items.filter((item) => JSON.stringify(item).toLowerCase().includes(query.toLowerCase())),
-    [items, query]
+    () =>
+      items.filter((item) => {
+        const nomes = Object.keys(names).map((c) => names[c][item[c]] ?? '').join(' ');
+        return `${JSON.stringify(item)} ${nomes}`.toLowerCase().includes(query.toLowerCase());
+      }),
+    [items, query, names]
   );
 
   if (!config) {
@@ -291,7 +324,7 @@ export default function CrudPage({ resource }) {
                         ) : c === 'role' ? (
                           <span className="cell-value">{item[c] || '—'}</span>
                         ) : (
-                          <span className="cell-value">{formatValue(item[c], c)}</span>
+                          <span className="cell-value">{displayValue(item[c], c, names)}</span>
                         )}
                       </td>
                     ))}
@@ -342,6 +375,7 @@ export default function CrudPage({ resource }) {
         <RecordDetails
           config={config}
           detail={detail}
+          names={names}
           loading={detailLoading}
           canManage={podeGerenciarItem(detail)}
           onClose={() => setDetail(null)}
