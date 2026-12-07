@@ -56,6 +56,14 @@ export const resources = {
   },
 };
 
+// Colunas que guardam o ID de outro cadastro. Na tela, o número é trocado pelo nome:
+// o CrudPage busca a lista do endpoint e monta um mapa { id: nome } para cada coluna.
+export const LOOKUPS = {
+  space_id: { endpoint: '/spaces', label: (espaco) => espaco.name },
+  user_id: { endpoint: '/users', label: (usuario) => usuario.name },
+  company_id: { endpoint: '/company', label: (empresa) => empresa.trade_name || empresa.corporate_name },
+};
+
 export function unwrapList(data) {
   if (Array.isArray(data)) return data;
   if (Array.isArray(data?.dados)) return data.dados;
@@ -103,6 +111,13 @@ export function formatValue(value, key) {
   return String(value);
 }
 
+// Igual ao formatValue, mas troca IDs de outros cadastros pelo nome (ver LOOKUPS).
+// Se o nome não for encontrado (registro apagado, API fora do ar), mostra o próprio ID.
+export function displayValue(value, key, names = {}) {
+  const name = names[key]?.[value];
+  return name || formatValue(value, key);
+}
+
 // Concordância de gênero nos textos ("Novo Espaço" / "Nova Reserva")
 export function genderWords(config) {
   return config.feminine
@@ -139,12 +154,12 @@ export function columnLabel(key) {
     capacity: 'Capacidade',
     description: 'Descrição',
     is_active: 'Ativo',
-    space_id: 'ID do espaço',
+    space_id: 'Espaço',
     day_of_week: 'Dia da semana',
     start_time: 'Início',
     end_time: 'Término',
     is_external_allowed: 'Externo permitido',
-    user_id: 'ID do usuário',
+    user_id: 'Usuário',
     start_datetime: 'Início',
     end_datetime: 'Término',
     status: 'Status',
@@ -152,7 +167,7 @@ export function columnLabel(key) {
     email: 'E-mail',
     role: 'Perfil',
     cpf_cnpj: 'CPF/CNPJ',
-    company_id: 'ID da empresa',
+    company_id: 'Empresa',
     created_at: 'Criado em'
   };
   return labels[key] || key.replaceAll('_', ' ');

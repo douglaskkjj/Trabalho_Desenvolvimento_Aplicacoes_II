@@ -1,9 +1,10 @@
 'use client';
 
-import { columnLabel, formatValue, genderWords } from '@/src/resources';
+import { columnLabel, displayValue, genderWords } from '@/src/resources';
 
 // Modal de detalhes de um registro (dados vindos de GET /<entidade>/:id)
-export default function RecordDetails({ config, detail, loading, canManage, onClose, onEdit }) {
+// names: mapa { coluna: { id: nome } } para mostrar o nome no lugar do ID (ver LOOKUPS)
+export default function RecordDetails({ config, detail, names, loading, canManage, onClose, onEdit }) {
   const g = genderWords(config);
 
   return (
@@ -30,7 +31,7 @@ export default function RecordDetails({ config, detail, loading, canManage, onCl
             .map(([k, v]) => (
               <div className="detail-item" key={k}>
                 <small>{columnLabel(k)}</small>
-                <b>{formatValue(v, k)}</b>
+                <b>{displayValue(v, k, names)}</b>
               </div>
             ))}
         </div>
