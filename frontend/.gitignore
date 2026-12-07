@@ -1,0 +1,12 @@
+# dependências
+node_modules/
+
+# build do Next.js
+.next/
+out/
+
+# variáveis de ambiente locais (use .env.local.example como modelo)
+.env*.local
+
+# logs
+npm-debug.log*
