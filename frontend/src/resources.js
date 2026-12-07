@@ -35,7 +35,8 @@ export const resources = {
     title: 'Reservas', singular: 'Reserva', feminine: true, endpoint: '/bookings', description: 'Solicitações e reservas dos espaços',
     fields: [
       { name: 'space_id', label: 'ID do espaço', type: 'number', required: true, min: 1 },
-      { name: 'user_id', label: 'ID do usuário', type: 'number', required: true, min: 1 },
+      // adminOnly: só o admin vê o campo; para o cliente, o CrudPage preenche com o ID de quem está logado
+      { name: 'user_id', label: 'ID do usuário', type: 'number', required: true, min: 1, adminOnly: true },
       { name: 'start_datetime', label: 'Data e hora de início', type: 'datetime-local', required: true },
       { name: 'end_datetime', label: 'Data e hora de término', type: 'datetime-local', required: true },
       { name: 'status', label: 'Status', type: 'select', options: [{value:'PENDING',label:'Pendente'},{value:'APPROVED',label:'Aprovada'},{value:'REJECTED',label:'Rejeitada'},{value:'CANCELLED',label:'Cancelada', }], editOnly: true },
@@ -66,6 +67,26 @@ export function unwrapList(data) {
   if (Array.isArray(data?.spaces)) return data.spaces;
   return data && typeof data === 'object' ? [data] : [];
 }
+// Usuário logado, salvo no localStorage pela tela de login
+export function getStoredUser() {
+  if (typeof window === 'undefined') return {};
+  try {
+    return JSON.parse(localStorage.getItem('gestao_usuario') || '{}') || {};
+  } catch {
+    return {};
+  }
+}
+
+// Cliente só enxerga as próprias reservas; o admin enxerga todas.
+// Obs.: o filtro é só na tela — a API continua devolvendo todas as reservas.
+export function onlyVisibleTo(resourceKey, list, user) {
+  if (resourceKey !== 'reservas' || user?.role === 'ADMIN') return list;
+  return list.filter((item) => {
+    const donoId = item.user_id ?? item.usuario_id ?? item.userId;
+    return Number(donoId) === Number(user?.id);
+  });
+}
+
 export function formatValue(value, key) {
   if (key === 'day_of_week' && DAY_NAMES[value]) return DAY_NAMES[value];
   if (typeof value === 'boolean') return value ? 'Sim' : 'Não';

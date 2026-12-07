@@ -2,7 +2,7 @@
       import { useEffect, useState } from 'react';
       import Link from 'next/link';
       import api from '../../src/api';
-      import { resources, unwrapList } from '../../src/resources';
+      import { resources, unwrapList, getStoredUser, onlyVisibleTo } from '../../src/resources';
       const icons = { empresas: '▤', espacos: '⌂', disponibilidades: '◷', reservas: '▣', usuarios: '♙' };
 
       export default function Dashboard() {
@@ -11,13 +11,10 @@
         const [isAdmin, setIsAdmin] = useState(false);
 
         useEffect(() => {
-          let admin = false;
-          try {
-            const u = JSON.parse(localStorage.getItem('gestao_usuario') || '{}');
-            setName(u.name || '');
-            admin = u.role === 'ADMIN';
-            setIsAdmin(admin);
-          } catch {}
+          const u = getStoredUser();
+          setName(u.name || '');
+          const admin = u.role === 'ADMIN';
+          setIsAdmin(admin);
 
           const visiveis = Object.entries(resources).filter(([key]) => admin || !['empresas', 'usuarios'].includes(key));
 
@@ -25,7 +22,7 @@
             visiveis.map(async ([key, r]) => {
               try {
                 const { data } = await api.get(r.endpoint);
-                return [key, unwrapList(data)];
+                return [key, onlyVisibleTo(key, unwrapList(data), u)];
               } catch {
                 return [key, []];
               }

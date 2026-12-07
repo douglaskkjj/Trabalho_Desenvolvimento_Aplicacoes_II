@@ -5,6 +5,7 @@ export default function RecordForm({ config, editing, isAdmin, form, setForm, er
   const visibleFields = config.fields.filter((f) => {
     if (editing && f.createOnly) return false;
     if (f.editOnly && (!editing || !isAdmin)) return false;
+    if (f.adminOnly && !isAdmin) return false;
     return true;
   });
 
