@@ -5,6 +5,8 @@ import api, { getErrorMessage } from '@/src/api';
 import {
   resources,
   unwrapList,
+  getStoredUser,
+  onlyVisibleTo,
   formatValue,
   columnLabel,
   genderWords,
@@ -60,13 +62,13 @@ export default function CrudPage({ resource }) {
     setError('');
     try {
       const { data } = await api.get(config.endpoint);
-      setItems(unwrapList(data));
+      setItems(onlyVisibleTo(resource, unwrapList(data), getStoredUser()));
     } catch (e) {
       setError(getErrorMessage(e));
     } finally {
       setLoading(false);
     }
-  }, [config]);
+  }, [config, resource]);
 
   useEffect(() => {
     load();
@@ -162,6 +164,11 @@ export default function CrudPage({ resource }) {
           payload[f.name] = false;
         }
       });
+
+      // Cliente sempre reserva em nome próprio (o campo "ID do usuário" fica escondido para ele)
+      if (resource === 'reservas' && !isAdmin) {
+        payload.user_id = Number(currentUserId);
+      }
 
       // Reserva ativa (pendente ou aprovada) precisa caber no horário de funcionamento do espaço.
       // Rejeitar ou cancelar continua liberado, para o admin poder recusar reservas fora do horário.
